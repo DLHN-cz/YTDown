@@ -19,7 +19,9 @@ import android.os.Looper;
 import android.provider.MediaStore;
 import android.text.InputType;
 import android.view.Gravity;
+import android.view.MotionEvent;
 import android.view.View;
+import android.view.ViewConfiguration;
 import android.view.inputmethod.InputMethodManager;
 import android.widget.FrameLayout;
 import android.widget.Button;
@@ -60,7 +62,6 @@ import kotlin.Unit;
 import kotlin.jvm.functions.Function3;
 
 public class MainActivity extends Activity {
-    private static final String[] QUALITIES = {"Nejvyšší dostupná", "1080p", "720p", "480p"};
     private static final String PREFS = "ytdown_settings";
     private static final String HISTORY_KEY = "history";
     private static final int MAX_HISTORY = 50;
@@ -133,7 +134,7 @@ public class MainActivity extends Activity {
         brand.setMinimumHeight(dp(60));
         header.addView(brand, params(dp(250), dp(60)));
 
-        pageHost = new FrameLayout(this);
+        pageHost = new SwipePageHost(this);
         pageHost.setClipChildren(false);
         pageHost.addView(new GridBackgroundView(this), new FrameLayout.LayoutParams(-1, -1));
         downloadPage = buildDownloadPage();
@@ -158,19 +159,26 @@ public class MainActivity extends Activity {
         scroll.setFillViewport(true);
         scroll.setClipToPadding(false);
         LinearLayout page = pageColumn(scroll);
-        addPageHeading(page, "Stahování", "Vlož odkaz, nebo sdílej video z YouTube do YTDown.");
+        addPageHeading(page, getString(R.string.download_heading), getString(R.string.download_subtitle));
 
         LinearLayout card = addCard(page);
-        label(card, "Odkaz na YouTube video");
+        label(card, getString(R.string.video_url_label));
         urlInput = new EditText(this);
         urlInput.setSingleLine(true);
-        urlInput.setHint("https://www.youtube.com/watch?v=");
+        urlInput.setHint(R.string.video_url_hint);
         urlInput.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_URI);
         urlInput.setPadding(dp(14), dp(12), dp(14), dp(12));
         urlInput.setBackground(rounded(Color.WHITE, 10, Color.rgb(214, 216, 220)));
         LinearLayout.LayoutParams inputParams = params(-1, -2);
         inputParams.topMargin = dp(8);
         card.addView(urlInput, inputParams);
+        urlInput.setOnTouchListener((view, event) -> {
+            if (event.getActionMasked() == MotionEvent.ACTION_DOWN) pageHost.requestDisallowInterceptTouchEvent(true);
+            if (event.getActionMasked() == MotionEvent.ACTION_UP || event.getActionMasked() == MotionEvent.ACTION_CANCEL) {
+                pageHost.requestDisallowInterceptTouchEvent(false);
+            }
+            return false;
+        });
 
         qualitySummary = new TextView(this);
         qualitySummary.setTextSize(14);
@@ -180,10 +188,10 @@ public class MainActivity extends Activity {
         qualityParams.bottomMargin = dp(16);
         card.addView(qualitySummary, qualityParams);
 
-        downloadButton = button("Stáhnout do galerie", true);
+        downloadButton = button(getString(R.string.download_to_gallery), true);
         card.addView(downloadButton, params(-1, dp(52)));
         downloadButton.setOnClickListener(v -> startDownload(urlInput.getText().toString().trim()));
-        cancelButton = button("Zrušit stahování", false);
+        cancelButton = button(getString(R.string.cancel_download), false);
         LinearLayout.LayoutParams cancelParams = params(-1, dp(46));
         cancelParams.topMargin = dp(8);
         card.addView(cancelButton, cancelParams);
@@ -201,7 +209,7 @@ public class MainActivity extends Activity {
         card.addView(progressBar, progressParams);
 
         status = new TextView(this);
-        status.setText("Připraveno");
+        status.setText(R.string.status_ready);
         status.setTextSize(14);
         status.setTextColor(Color.rgb(78, 82, 88));
         LinearLayout.LayoutParams statusParams = params(-1, -2);
@@ -209,7 +217,7 @@ public class MainActivity extends Activity {
         card.addView(status, statusParams);
 
         TextView note = new TextView(this);
-        note.setText("Stahuj jen videa, která smíš uložit. Aplikace nepřekonává DRM ani přístupová omezení.");
+        note.setText(R.string.download_note);
         note.setTextSize(12);
         note.setTextColor(Color.rgb(112, 115, 122));
         LinearLayout.LayoutParams noteParams = params(-1, -2);
@@ -223,19 +231,20 @@ public class MainActivity extends Activity {
         ScrollView scroll = new ScrollView(this);
         scroll.setFillViewport(true);
         LinearLayout page = pageColumn(scroll);
-        addPageHeading(page, "Nastavení", "Uprav výchozí kvalitu a správu komponent.");
+        addPageHeading(page, getString(R.string.settings_heading), getString(R.string.settings_subtitle));
 
         LinearLayout qualityCard = addCard(page);
-        label(qualityCard, "Výchozí kvalita videa");
+        label(qualityCard, getString(R.string.default_video_quality));
         RadioGroup qualityGroup = new RadioGroup(this);
         qualityGroup.setOrientation(RadioGroup.VERTICAL);
-        int selected = Math.max(0, Math.min(QUALITIES.length - 1, getPrefs().getInt("quality_index", 0)));
-        int[] ids = new int[QUALITIES.length];
-        for (int i = 0; i < QUALITIES.length; i++) {
+        String[] qualities = getResources().getStringArray(R.array.qualities);
+        int selected = Math.max(0, Math.min(qualities.length - 1, getPrefs().getInt("quality_index", 0)));
+        int[] ids = new int[qualities.length];
+        for (int i = 0; i < qualities.length; i++) {
             RadioButton option = new RadioButton(this);
             option.setId(View.generateViewId());
             ids[i] = option.getId();
-            option.setText(QUALITIES[i]);
+            option.setText(qualities[i]);
             option.setTextSize(15);
             option.setTextColor(Color.rgb(45, 49, 56));
             option.setButtonTintList(ColorStateList.valueOf(BRAND_RED));
@@ -254,19 +263,30 @@ public class MainActivity extends Activity {
         qualityCard.addView(qualityGroup, params(-1, -2));
 
         LinearLayout componentCard = addCard(page);
-        label(componentCard, "yt-dlp a FFmpeg");
+        label(componentCard, getString(R.string.components_title));
         TextView componentNote = new TextView(this);
-        componentNote.setText("yt-dlp lze aktualizovat přímo. FFmpeg je součástí knihovny YTDown, jeho aktualizace vyžaduje novou verzi aplikace.");
+        componentNote.setText(R.string.components_note);
         componentNote.setTextSize(14);
         componentNote.setTextColor(Color.rgb(78, 82, 88));
         LinearLayout.LayoutParams componentNoteParams = params(-1, -2);
         componentNoteParams.topMargin = dp(8);
         componentCard.addView(componentNote, componentNoteParams);
-        Button manageComponents = button("Zkontrolovat komponenty", false);
+        Button manageComponents = button(getString(R.string.check_components), false);
         LinearLayout.LayoutParams manageParams = params(-1, dp(48));
         manageParams.topMargin = dp(14);
         componentCard.addView(manageComponents, manageParams);
         manageComponents.setOnClickListener(v -> showComponentUpdates());
+
+        LinearLayout aboutCard = addCard(page);
+        label(aboutCard, getString(R.string.about_app));
+        TextView aboutInfo = new TextView(this);
+        aboutInfo.setTextSize(14);
+        aboutInfo.setTextColor(Color.rgb(78, 82, 88));
+        aboutInfo.setText(getString(R.string.about_versions,
+                BuildConfig.VERSION_NAME, currentYtdlpVersion(), BuildConfig.YTDLP_ANDROID_VERSION));
+        LinearLayout.LayoutParams aboutInfoParams = params(-1, -2);
+        aboutInfoParams.topMargin = dp(8);
+        aboutCard.addView(aboutInfo, aboutInfoParams);
         return scroll;
     }
 
@@ -278,12 +298,12 @@ public class MainActivity extends Activity {
         heading.setGravity(Gravity.CENTER_VERTICAL);
         page.addView(heading, params(-1, -2));
         TextView title = new TextView(this);
-        title.setText("Historie");
+        title.setText(R.string.tab_history);
         title.setTextSize(24);
         title.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
         title.setTextColor(BRAND_RED_DARK);
         heading.addView(title, new LinearLayout.LayoutParams(0, -2, 1));
-        Button clearHistory = button("Vymazat", false);
+        Button clearHistory = button(getString(R.string.clear), false);
         heading.addView(clearHistory, params(-2, dp(42)));
         clearHistory.setOnClickListener(v -> confirmClearHistory());
         historyList = new LinearLayout(this);
@@ -350,9 +370,9 @@ public class MainActivity extends Activity {
         row.setGravity(Gravity.CENTER_VERTICAL);
         row.setBackgroundColor(Color.WHITE);
         bar.addView(row, new FrameLayout.LayoutParams(-1, -1));
-        row.addView(createNavigationItem("Nastavení", PixelIconView.SETTINGS, PAGE_SETTINGS), new LinearLayout.LayoutParams(0, -1, 1));
+        row.addView(createNavigationItem(getString(R.string.tab_settings), PixelIconView.SETTINGS, PAGE_SETTINGS), new LinearLayout.LayoutParams(0, -1, 1));
         row.addView(new FrameLayout(this), new LinearLayout.LayoutParams(0, -1, 1));
-        row.addView(createNavigationItem("Historie", PixelIconView.HISTORY, PAGE_HISTORY), new LinearLayout.LayoutParams(0, -1, 1));
+        row.addView(createNavigationItem(getString(R.string.tab_history), PixelIconView.HISTORY, PAGE_HISTORY), new LinearLayout.LayoutParams(0, -1, 1));
 
         LinearLayout download = new LinearLayout(this);
         download.setOrientation(LinearLayout.VERTICAL);
@@ -364,7 +384,7 @@ public class MainActivity extends Activity {
         downloadIcon.setIconColor(Color.WHITE);
         download.addView(downloadIcon, params(dp(26), dp(26)));
         TextView downloadLabel = new TextView(this);
-        downloadLabel.setText("Stahování");
+        downloadLabel.setText(R.string.tab_download);
         downloadLabel.setTextSize(12);
         downloadLabel.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
         downloadLabel.setTextColor(Color.WHITE);
@@ -413,131 +433,23 @@ public class MainActivity extends Activity {
         }
     }
 
-    private void buildScreenLegacy() {
-        ScrollView scroll = new ScrollView(this);
-        scroll.setFillViewport(true);
-        LinearLayout page = new LinearLayout(this);
-        page.setOrientation(LinearLayout.VERTICAL);
-        page.setPadding(dp(22), dp(28), dp(22), dp(28));
-        page.setBackgroundColor(Color.rgb(246, 247, 242));
-        scroll.addView(page);
-
-        LinearLayout header = new LinearLayout(this);
-        header.setGravity(Gravity.CENTER_VERTICAL);
-        page.addView(header, params(-1, dp(52)));
-        ImageView brand = new ImageView(this);
-        brand.setImageResource(R.drawable.logo_ytdown);
-        brand.setContentDescription("YTDown");
-        brand.setScaleType(ImageView.ScaleType.CENTER_CROP);
-        header.addView(brand, new LinearLayout.LayoutParams(0, -1, 1));
-        Button settings = button("Nastavení", false);
-        header.addView(settings, params(-2, dp(44)));
-        settings.setOnClickListener(v -> showSettings());
-
-        TextView subtitle = new TextView(this);
-        subtitle.setText("Vlož odkaz, nebo sdílej video z YouTube do YTDown.");
-        subtitle.setTextSize(15);
-        subtitle.setTextColor(Color.rgb(78, 88, 82));
-        LinearLayout.LayoutParams subtitleParams = params(-1, -2);
-        subtitleParams.topMargin = dp(4);
-        subtitleParams.bottomMargin = dp(22);
-        page.addView(subtitle, subtitleParams);
-
-        label(page, "Odkaz na YouTube video");
-        urlInput = new EditText(this);
-        urlInput.setSingleLine(true);
-        urlInput.setHint("https://www.youtube.com/watch?v=…");
-        urlInput.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_URI);
-        urlInput.setPadding(dp(14), dp(12), dp(14), dp(12));
-        urlInput.setBackgroundColor(Color.WHITE);
-        LinearLayout.LayoutParams inputParams = params(-1, -2);
-        inputParams.topMargin = dp(8);
-        page.addView(urlInput, inputParams);
-
-        qualitySummary = new TextView(this);
-        qualitySummary.setTextSize(14);
-        qualitySummary.setTextColor(Color.rgb(78, 88, 82));
-        LinearLayout.LayoutParams qualityParams = params(-1, -2);
-        qualityParams.topMargin = dp(12);
-        qualityParams.bottomMargin = dp(16);
-        page.addView(qualitySummary, qualityParams);
-
-        downloadButton = button("Stáhnout do galerie", true);
-        page.addView(downloadButton, params(-1, dp(52)));
-        downloadButton.setOnClickListener(v -> startDownload(urlInput.getText().toString().trim()));
-
-        cancelButton = button("Zrušit stahování", false);
-        LinearLayout.LayoutParams cancelParams = params(-1, dp(46));
-        cancelParams.topMargin = dp(8);
-        page.addView(cancelButton, cancelParams);
-        cancelButton.setVisibility(View.GONE);
-        cancelButton.setOnClickListener(v -> cancelDownload());
-
-        progressBar = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
-        progressBar.setMax(100);
-        progressBar.setProgress(0);
-        LinearLayout.LayoutParams progressParams = params(-1, dp(8));
-        progressParams.topMargin = dp(20);
-        page.addView(progressBar, progressParams);
-
-        status = new TextView(this);
-        status.setText("Připraveno");
-        status.setTextSize(14);
-        status.setTextColor(Color.rgb(78, 88, 82));
-        LinearLayout.LayoutParams statusParams = params(-1, -2);
-        statusParams.topMargin = dp(8);
-        statusParams.bottomMargin = dp(26);
-        page.addView(status, statusParams);
-
-        LinearLayout historyHeader = new LinearLayout(this);
-        historyHeader.setGravity(Gravity.CENTER_VERTICAL);
-        page.addView(historyHeader, params(-1, dp(42)));
-        TextView historyTitle = new TextView(this);
-        historyTitle.setText("Historie stahování");
-        historyTitle.setTextSize(19);
-        historyTitle.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
-        historyTitle.setTextColor(Color.rgb(35, 44, 38));
-        historyHeader.addView(historyTitle, new LinearLayout.LayoutParams(0, -2, 1));
-        Button clearHistory = button("Vymazat", false);
-        historyHeader.addView(clearHistory, params(-2, dp(40)));
-        clearHistory.setOnClickListener(v -> confirmClearHistory());
-
-        historyList = new LinearLayout(this);
-        historyList.setOrientation(LinearLayout.VERTICAL);
-        LinearLayout.LayoutParams listParams = params(-1, -2);
-        listParams.topMargin = dp(8);
-        page.addView(historyList, listParams);
-
-        TextView note = new TextView(this);
-        note.setText("Stahuj jen videa, která smíš uložit. Aplikace nepřekonává DRM ani přístupová omezení.");
-        note.setTextSize(12);
-        note.setTextColor(Color.rgb(112, 115, 108));
-        LinearLayout.LayoutParams noteParams = params(-1, -2);
-        noteParams.topMargin = dp(24);
-        page.addView(note, noteParams);
-        setContentView(scroll);
-    }
-
-    private void showSettings() {
-        showPage(PAGE_SETTINGS);
-    }
-
     private void showComponentUpdates() {
         LinearLayout content = new LinearLayout(this);
         content.setOrientation(LinearLayout.VERTICAL);
         content.setPadding(dp(20), dp(12), dp(20), dp(8));
         TextView versions = new TextView(this);
-        versions.setText("Zjišťuji verzi yt-dlp…\nFFmpeg je součástí knihovny YTDown " + BuildConfig.YTDLP_ANDROID_VERSION + ".");
+        versions.setText(getString(R.string.about_versions,
+                BuildConfig.VERSION_NAME, currentYtdlpVersion(), BuildConfig.YTDLP_ANDROID_VERSION));
         versions.setTextSize(14);
         versions.setTextColor(Color.rgb(53, 65, 57));
         content.addView(versions, params(-1, -2));
 
-        Button check = button("Zkontrolovat vydání knihovny", false);
+        Button check = button(getString(R.string.check_stable_release), false);
         LinearLayout.LayoutParams checkParams = params(-1, dp(46));
         checkParams.topMargin = dp(12);
         content.addView(check, checkParams);
 
-        Button updateYtdlp = button("Aktualizovat yt-dlp nyní", true);
+        Button updateYtdlp = button(getString(R.string.update_ytdlp_now), true);
         LinearLayout.LayoutParams updateParams = params(-1, dp(48));
         updateParams.topMargin = dp(8);
         content.addView(updateYtdlp, updateParams);
@@ -550,24 +462,15 @@ public class MainActivity extends Activity {
         content.addView(result, resultParams);
 
         AlertDialog dialog = new AlertDialog.Builder(this)
-                .setTitle("Aktualizace yt-dlp a FFmpeg")
+                .setTitle(R.string.component_update_title)
                 .setView(content)
-                .setNegativeButton("Hotovo", null)
+                .setNegativeButton(R.string.done, null)
                 .create();
         dialog.show();
 
-        executor.execute(() -> {
-            try {
-                String version = YoutubeDL.getInstance().versionName(getApplication());
-                main.post(() -> versions.setText("yt-dlp: " + version + "\nFFmpeg balíček: YTDown " + BuildConfig.YTDLP_ANDROID_VERSION + "."));
-            } catch (Exception e) {
-                main.post(() -> versions.setText("yt-dlp: verzi se nepodařilo zjistit.\nFFmpeg balíček: YTDown " + BuildConfig.YTDLP_ANDROID_VERSION + "."));
-            }
-        });
-
         check.setOnClickListener(v -> {
             check.setEnabled(false);
-            result.setText("Kontroluji nejnovější stabilní vydání…");
+            result.setText(R.string.checking_stable_release);
             executor.execute(() -> {
                 try {
                     HttpURLConnection connection = (HttpURLConnection) new URL("https://api.github.com/repos/yt-dlp/yt-dlp/releases/latest").openConnection();
@@ -576,7 +479,7 @@ public class MainActivity extends Activity {
                     connection.setRequestProperty("Accept", "application/vnd.github+json");
                     connection.setRequestProperty("User-Agent", "YTDown-Android");
                     int responseCode = connection.getResponseCode();
-                    if (responseCode < 200 || responseCode >= 300) throw new IllegalStateException("GitHub odpověděl HTTP " + responseCode);
+                    if (responseCode < 200 || responseCode >= 300) throw new IllegalStateException("HTTP " + responseCode);
                     java.io.InputStream stream = connection.getInputStream();
                     java.io.ByteArrayOutputStream bytes = new java.io.ByteArrayOutputStream();
                     byte[] buffer = new byte[4096];
@@ -597,20 +500,21 @@ public class MainActivity extends Activity {
                     boolean newer = detectedVersion == null || detectedVersion.trim().isEmpty() || isVersionNewer(latest, detectedVersion);
                     main.post(() -> {
                         check.setEnabled(true);
-                        result.setText(newer
-                                ? "Nová verze knihovny " + latest + " je dostupná. Aktualizuje také balíček FFmpeg, ale vyžaduje nové sestavení a instalaci YTDown."
-                                : "Knihovna YTDown " + BuildConfig.YTDLP_ANDROID_VERSION + " je aktuální (nejnovější vydání: " + latest + ").");
-                        result.setText(newer
-                                ? "Je dostupne yt-dlp " + latest + (detectedVersion == null || detectedVersion.trim().isEmpty() ? " (verze zatim neoverena)." : "; nainstalovano: " + detectedVersion + ".")
-                                : "yt-dlp " + detectedVersion + " je aktualni (nejnovejsi vydani: " + latest + ").");
                         if (newer) {
+                            String installed = detectedVersion == null || detectedVersion.trim().isEmpty()
+                                    ? getString(R.string.installed_version_unknown)
+                                    : getString(R.string.installed_version, detectedVersion);
+                            result.setText(getString(R.string.new_ytdlp_available, latest) + " " + installed);
                             result.setOnClickListener(view -> startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(releaseUrl))));
+                        } else {
+                            result.setText(getString(R.string.ytdlp_current, detectedVersion, latest));
+                            result.setOnClickListener(null);
                         }
                     });
                 } catch (Exception e) {
                     main.post(() -> {
                         check.setEnabled(true);
-                        result.setText("Kontrola vydání se nezdařila: " + safe(e.getMessage()));
+                        result.setText(getString(R.string.release_check_failed, safe(e.getMessage())));
                     });
                 }
             });
@@ -618,11 +522,11 @@ public class MainActivity extends Activity {
 
         updateYtdlp.setOnClickListener(v -> {
             if (downloading) {
-                result.setText("Nejdřív dokonči nebo zruš probíhající stahování.");
+                result.setText(R.string.ytdlp_update_blocked);
                 return;
             }
             updateYtdlp.setEnabled(false);
-            result.setText("Aktualizuji stabilní yt-dlp…");
+            result.setText(R.string.updating_stable_ytdlp);
             executor.execute(() -> {
                 try {
                     Object updateStatus = YoutubeDL.getInstance().updateYoutubeDL(getApplication(), YoutubeDL.UpdateChannel._STABLE);
@@ -633,18 +537,17 @@ public class MainActivity extends Activity {
                     }
                     main.post(() -> {
                         updateYtdlp.setEnabled(true);
-                        result.setText("yt-dlp " + version + " · " + updateStatus + ".");
+                        result.setText(getString(R.string.ytdlp_update_succeeded, version, updateStatus));
                     });
                 } catch (Exception e) {
                     main.post(() -> {
                         updateYtdlp.setEnabled(true);
-                        result.setText("Aktualizace yt-dlp selhala: " + safe(e.getMessage()));
+                        result.setText(getString(R.string.ytdlp_update_failed, safe(e.getMessage())));
                     });
                 }
             });
         });
     }
-
     private void checkForStartupUpdates() {
         executor.execute(() -> {
             HttpURLConnection connection = null;
@@ -687,16 +590,15 @@ public class MainActivity extends Activity {
     }
 
     private void showStartupUpdateDialog(String latestVersion, String currentVersion, String releaseUrl) {
+        String message = currentVersion == null || currentVersion.trim().isEmpty()
+                ? getString(R.string.startup_update_message_unknown, latestVersion)
+                : getString(R.string.startup_update_message, latestVersion, currentVersion);
         AlertDialog dialog = new AlertDialog.Builder(this)
-                .setMessage("Existuje nová verze komponent (" + latestVersion + "). Aktualizace FFmpeg vyžaduje novou verzi YTDown.")
-                .setNegativeButton("Zrušit", null)
-                .setPositiveButton("Aktualizovat", (d, which) -> {
-                    updateYtdlpFromStartup(latestVersion);
-                })
+                .setTitle(R.string.component_update_title_short)
+                .setMessage(message)
+                .setNegativeButton(R.string.cancel, null)
+                .setPositiveButton(R.string.update, (d, which) -> updateYtdlpFromStartup(latestVersion))
                 .create();
-        dialog.setTitle("Aktualizace komponent");
-        dialog.setMessage("Existuje nova verze komponent (yt-dlp " + latestVersion + ")." +
-                (currentVersion == null || currentVersion.trim().isEmpty() ? "" : "\nAktualni verze: " + currentVersion + "."));
         dialog.setOnShowListener(d -> {
             dialog.getButton(AlertDialog.BUTTON_NEGATIVE).setTextColor(Color.rgb(118, 121, 127));
             dialog.getButton(AlertDialog.BUTTON_POSITIVE).setTextColor(BRAND_RED);
@@ -707,7 +609,7 @@ public class MainActivity extends Activity {
 
     private void updateYtdlpFromStartup(String latestVersion) {
         if (downloading) {
-            Toast.makeText(this, "Nejdřív dokonči nebo zruš probíhající stahování.", Toast.LENGTH_LONG).show();
+            Toast.makeText(this, R.string.ytdlp_update_blocked, Toast.LENGTH_LONG).show();
             return;
         }
         ProgressBar progress = new ProgressBar(this);
@@ -716,14 +618,14 @@ public class MainActivity extends Activity {
         body.setPadding(dp(24), dp(8), dp(24), dp(8));
         body.addView(progress, params(dp(32), dp(32)));
         TextView message = new TextView(this);
-        message.setText("Stahuji yt-dlp " + latestVersion + "...");
+        message.setText(getString(R.string.downloading_ytdlp_version, latestVersion));
         message.setTextSize(15);
         message.setTextColor(Color.rgb(55, 58, 64));
         LinearLayout.LayoutParams messageParams = params(-2, -2);
         messageParams.leftMargin = dp(16);
         body.addView(message, messageParams);
         AlertDialog progressDialog = new AlertDialog.Builder(this)
-                .setTitle("Aktualizuji komponentu")
+                .setTitle(R.string.component_update_title_short)
                 .setView(body)
                 .setCancelable(false)
                 .create();
@@ -738,21 +640,20 @@ public class MainActivity extends Activity {
                 }
                 main.post(() -> {
                     progressDialog.dismiss();
-                    Toast.makeText(this, "yt-dlp " + installed + " - " + updateStatus, Toast.LENGTH_LONG).show();
+                    Toast.makeText(this, getString(R.string.ytdlp_update_succeeded, installed, updateStatus), Toast.LENGTH_LONG).show();
                 });
             } catch (Exception e) {
                 main.post(() -> {
                     progressDialog.dismiss();
                     new AlertDialog.Builder(this)
-                            .setTitle("Aktualizace se nezdařila")
+                            .setTitle(R.string.component_update_failed)
                             .setMessage(safe(e.getMessage()))
-                            .setPositiveButton("Zavřít", null)
+                            .setPositiveButton(R.string.close, null)
                             .show();
                 });
             }
         });
     }
-
     private boolean isVersionNewer(String candidate, String current) {
         try {
             String[] a = candidate.split("\\.");
@@ -767,34 +668,48 @@ public class MainActivity extends Activity {
     }
 
     private void updateQualitySummary() {
-        int quality = Math.max(0, Math.min(QUALITIES.length - 1, getPrefs().getInt("quality_index", 0)));
-        qualitySummary.setText("Výchozí kvalita: " + QUALITIES[quality]);
+        String[] qualities = getResources().getStringArray(R.array.qualities);
+        int quality = Math.max(0, Math.min(qualities.length - 1, getPrefs().getInt("quality_index", 0)));
+        qualitySummary.setText(getString(R.string.quality_summary, qualities[quality]));
+    }
+
+    private String currentYtdlpVersion() {
+        try {
+            String version = YoutubeDL.getInstance().version(getApplication());
+            if (version == null || version.trim().isEmpty()) {
+                version = YoutubeDL.getInstance().versionName(getApplication());
+            }
+            return version == null || version.trim().isEmpty() ? getString(R.string.version_unknown) : version;
+        } catch (Exception ignored) {
+            return getString(R.string.version_unknown);
+        }
     }
 
     private void startDownload(String url) {
         if (downloading) {
-            Toast.makeText(this, "Jedno stahování už probíhá.", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, R.string.download_already_running, Toast.LENGTH_SHORT).show();
             return;
         }
         if (!isYoutubeUrl(url)) {
-            urlInput.setError("Zadej platný odkaz YouTube");
+            urlInput.setError(getString(R.string.invalid_youtube_url));
             return;
         }
         YTDownApplication app = (YTDownApplication) getApplication();
         if (!app.isInitialized()) {
-            showStatus("yt-dlp se nepodařilo spustit: " + safe(app.getInitializationError()), false);
+            showStatus(getString(R.string.ytdlp_start_failed, safe(app.getInitializationError())), false);
             return;
         }
         hideKeyboard();
         downloading = true;
         processId = UUID.randomUUID().toString();
         activeRecordId = processId;
-        addHistory(activeRecordId, url, url, "Stahování…", null);
+        addHistory(activeRecordId, url, url, getString(R.string.history_downloading), null);
         setBusy(true);
         progressBar.setProgress(0);
-        showStatus("Načítám informace o videu…", true);
+        showStatus(getString(R.string.loading_video_info), true);
         final String currentProcessId = processId;
-        final int quality = Math.max(0, Math.min(QUALITIES.length - 1, getPrefs().getInt("quality_index", 0)));
+        String[] qualities = getResources().getStringArray(R.array.qualities);
+        final int quality = Math.max(0, Math.min(qualities.length - 1, getPrefs().getInt("quality_index", 0)));
 
         executor.execute(() -> {
             try {
@@ -802,12 +717,12 @@ public class MainActivity extends Activity {
                 String title = info.getTitle() == null || info.getTitle().trim().isEmpty() ? url : info.getTitle();
                 main.post(() -> {
                     if (!isCurrent(currentProcessId)) return;
-                    updateHistory(currentProcessId, title, "Stahování…", null);
-                    showStatus("Stahuji: " + title, true);
+                    updateHistory(currentProcessId, title, getString(R.string.history_downloading), null);
+                    showStatus(getString(R.string.downloading_video, title), true);
                 });
 
                 File dir = new File(getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS), "YTDown");
-                if (!dir.exists() && !dir.mkdirs()) throw new IllegalStateException("Nelze vytvořit dočasnou složku");
+                if (!dir.exists() && !dir.mkdirs()) throw new IllegalStateException(getString(R.string.temporary_folder_error));
                 long startedAt = System.currentTimeMillis();
                 YoutubeDLRequest request = new YoutubeDLRequest(url);
                 request.addOption("--no-playlist");
@@ -827,33 +742,33 @@ public class MainActivity extends Activity {
                         int value = Math.max(0, Math.min(100, progress.intValue()));
                         progressBar.setProgress(value);
                         status.setText(line == null || line.isEmpty()
-                                ? String.format(Locale.getDefault(), "Stahuji… %d %%", value)
+                                ? getString(R.string.progress_percent, value)
                                 : line);
                     });
                     return Unit.INSTANCE;
                 };
                 YoutubeDLResponse response = YoutubeDL.getInstance().execute(request, currentProcessId, callback);
                 File result = findNewestFile(dir, startedAt);
-                if (result == null || !result.isFile()) throw new IllegalStateException("yt-dlp nedokončil výstupní soubor");
+                if (result == null || !result.isFile()) throw new IllegalStateException(getString(R.string.output_file_error));
                 Uri galleryUri = copyToGallery(result, title);
                 result.delete();
                 main.post(() -> {
                     if (!isCurrent(currentProcessId)) return;
                     downloading = false;
-                    updateHistory(currentProcessId, title, "Dokončeno · otevřít video", galleryUri.toString());
+                    updateHistory(currentProcessId, title, getString(R.string.history_completed), galleryUri.toString());
                     setBusy(false);
                     progressBar.setProgress(100);
-                    showStatus("Video je uložené v galerii.", false);
-                    Toast.makeText(this, "Video staženo do galerie", Toast.LENGTH_SHORT).show();
+                    showStatus(R.string.video_saved_to_gallery, false);
+                    Toast.makeText(this, R.string.download_already_running, Toast.LENGTH_SHORT).show();
                 });
             } catch (Exception e) {
                 main.post(() -> {
                     if (!isCurrent(currentProcessId)) return;
                     downloading = false;
-                    String error = "Neúspěšné · " + safe(e.getMessage());
+                    String error = getString(R.string.history_failed, safe(e.getMessage()));
                     updateHistory(currentProcessId, url, error, null);
                     setBusy(false);
-                    showStatus("Stahování selhalo: " + safe(e.getMessage()), false);
+                    showStatus(getString(R.string.download_failed, safe(e.getMessage())), false);
                 });
             }
         });
@@ -869,11 +784,11 @@ public class MainActivity extends Activity {
         values.put(MediaStore.Video.Media.IS_PENDING, 1);
         Uri collection = MediaStore.Video.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY);
         Uri target = getContentResolver().insert(collection, values);
-        if (target == null) throw new IllegalStateException("Android nevytvořil soubor v galerii");
+        if (target == null) throw new IllegalStateException(getString(R.string.android_gallery_create_error));
         try {
             try (FileInputStream input = new FileInputStream(source);
                  OutputStream output = getContentResolver().openOutputStream(target)) {
-                if (output == null) throw new IllegalStateException("Nelze otevřít soubor v galerii");
+                if (output == null) throw new IllegalStateException(getString(R.string.gallery_file_open_error));
                 byte[] buffer = new byte[128 * 1024];
                 int count;
                 while ((count = input.read(buffer)) != -1) output.write(buffer, 0, count);
@@ -894,7 +809,7 @@ public class MainActivity extends Activity {
         if (shared == null) shared = intent.getStringExtra(Intent.EXTRA_SUBJECT);
         String url = extractYoutubeUrl(shared);
         if (url == null) {
-            showStatus("Ve sdíleném obsahu nebyl nalezen odkaz YouTube.", false);
+            showStatus(R.string.shared_youtube_link_missing, false);
             return;
         }
         showPage(PAGE_DOWNLOAD);
@@ -920,9 +835,9 @@ public class MainActivity extends Activity {
         processId = null;
         activeRecordId = null;
         new Thread(() -> YoutubeDL.getInstance().destroyProcessById(id), "YTDown-Cancel").start();
-        updateHistory(id, "", "Zrušeno", null);
+        updateHistory(id, "", getString(R.string.download_cancelled), null);
         setBusy(false);
-        showStatus("Stahování zrušeno", false);
+        showStatus(R.string.download_cancelled_status, false);
     }
 
     private void openGalleryVideo(String uriString) {
@@ -932,7 +847,7 @@ public class MainActivity extends Activity {
             view.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
             startActivity(view);
         } catch (Exception e) {
-            Toast.makeText(this, "Video už v galerii není nebo není dostupná aplikace pro přehrávání.", Toast.LENGTH_LONG).show();
+            Toast.makeText(this, R.string.video_unavailable, Toast.LENGTH_LONG).show();
         }
     }
 
@@ -1016,7 +931,7 @@ public class MainActivity extends Activity {
         JSONArray history = readHistory();
         if (history.length() == 0) {
             TextView empty = new TextView(this);
-            empty.setText("Zatím tu nejsou žádná stahování.");
+            empty.setText(R.string.history_empty);
             empty.setTextSize(14);
             empty.setTextColor(Color.rgb(94, 103, 97));
             historyList.addView(empty, params(-1, dp(48)));
@@ -1025,7 +940,7 @@ public class MainActivity extends Activity {
         for (int i = 0; i < history.length(); i++) {
             JSONObject item = history.optJSONObject(i);
             if (item == null) continue;
-            String title = item.optString("title", item.optString("url", "Video"));
+            String title = item.optString("title", item.optString("url", getString(R.string.video_url_label)));
             String result = item.optString("result", "");
             String uri = item.optString("uri", "");
             LinearLayout row = new LinearLayout(this);
@@ -1042,13 +957,13 @@ public class MainActivity extends Activity {
             titleView.setTextColor(Color.rgb(35, 44, 38));
             row.addView(titleView);
             TextView resultView = new TextView(this);
-            resultView.setText(result);
+            resultView.setText(localizeHistoryResult(result));
             resultView.setTextSize(13);
             resultView.setTextColor(uri.isEmpty() ? Color.rgb(94, 103, 97) : BRAND_RED);
             LinearLayout.LayoutParams resultParams = params(-1, -2);
             resultParams.topMargin = dp(4);
             row.addView(resultView, resultParams);
-            String url = item.optString("url", "");
+            String url = item.optString("url", getString(R.string.video_url_label));
             if (!url.isEmpty()) {
                 TextView urlView = new TextView(this);
                 urlView.setText(url);
@@ -1067,10 +982,10 @@ public class MainActivity extends Activity {
 
     private void confirmClearHistory() {
         new AlertDialog.Builder(this)
-                .setTitle("Vymazat historii?")
-                .setMessage("Soubory v galerii zůstanou zachovány.")
-                .setNegativeButton("Zrušit", null)
-                .setPositiveButton("Vymazat", (dialog, which) -> {
+                .setTitle(R.string.clear_history_title)
+                .setMessage(R.string.clear_history_message)
+                .setNegativeButton(R.string.cancel, null)
+                .setPositiveButton(R.string.clear, (dialog, which) -> {
                     getPrefs().edit().remove(HISTORY_KEY).apply();
                     renderHistory();
                 }).show();
@@ -1080,7 +995,7 @@ public class MainActivity extends Activity {
 
     private void setBusy(boolean busy) {
         downloadButton.setEnabled(!busy);
-        downloadButton.setText(busy ? "Stahuji…" : "Stáhnout do galerie");
+        downloadButton.setText(busy ? R.string.busy_download_button : R.string.download_to_gallery);
         urlInput.setEnabled(!busy);
         progressBar.setVisibility(busy ? View.VISIBLE : View.GONE);
         cancelButton.setVisibility(busy ? View.VISIBLE : View.GONE);
@@ -1089,6 +1004,30 @@ public class MainActivity extends Activity {
     private void showStatus(String text, boolean active) {
         status.setText(text);
         status.setTextColor(active ? BRAND_RED : Color.rgb(78, 88, 82));
+    }
+
+    private void showStatus(int textRes, boolean active) {
+        showStatus(getString(textRes), active);
+    }
+
+    private String localizeHistoryResult(String result) {
+        if (result == null || result.isEmpty()) return "";
+        if (result.equals("Stahov\u00e1n\u00ed") || result.equals("Downloading")) {
+            return getString(R.string.history_downloading);
+        }
+        if (result.startsWith("Dokon\u010deno") || result.startsWith("Completed")) {
+            return getString(R.string.history_completed);
+        }
+        if (result.equals("Zru\u0161eno") || result.equals("Cancelled")) {
+            return getString(R.string.download_cancelled);
+        }
+        if (result.startsWith("Ne\u00fasp\u011b\u0161n\u00e9") || result.startsWith("Failed")) {
+            int separator = result.indexOf('\u2014');
+            if (separator < 0) separator = result.indexOf('-');
+            String detail = separator < 0 ? result : result.substring(separator + 1).trim();
+            return getString(R.string.history_failed, detail);
+        }
+        return result;
     }
 
     private void label(LinearLayout parent, String value) {
@@ -1131,6 +1070,63 @@ public class MainActivity extends Activity {
             paint.setStrokeWidth(Math.max(1f, density * 0.6f));
             for (float x = step; x < getWidth(); x += step) canvas.drawLine(x, 0, x, getHeight(), paint);
             for (float y = step; y < getHeight(); y += step) canvas.drawLine(0, y, getWidth(), y, paint);
+        }
+    }
+
+    private class SwipePageHost extends FrameLayout {
+        private final int touchSlop;
+        private float downX;
+        private float downY;
+
+        SwipePageHost(Context context) {
+            super(context);
+            touchSlop = ViewConfiguration.get(context).getScaledTouchSlop();
+        }
+
+        @Override
+        public boolean onInterceptTouchEvent(MotionEvent event) {
+            if (event.getActionMasked() == MotionEvent.ACTION_DOWN) {
+                downX = event.getX();
+                downY = event.getY();
+                return false;
+            }
+            if (event.getActionMasked() == MotionEvent.ACTION_MOVE) {
+                float dx = event.getX() - downX;
+                float dy = event.getY() - downY;
+                return Math.abs(dx) > touchSlop && Math.abs(dx) > Math.abs(dy);
+            }
+            return super.onInterceptTouchEvent(event);
+        }
+
+        @Override
+        public boolean onTouchEvent(MotionEvent event) {
+            switch (event.getActionMasked()) {
+                case MotionEvent.ACTION_DOWN:
+                    downX = event.getX();
+                    downY = event.getY();
+                    return true;
+                case MotionEvent.ACTION_MOVE:
+                    return true;
+                case MotionEvent.ACTION_UP:
+                    float dx = event.getX() - downX;
+                    float dy = event.getY() - downY;
+                    if (Math.abs(dx) > touchSlop && Math.abs(dx) > Math.abs(dy)) {
+                        if (dx < 0 && currentPage < PAGE_HISTORY) showPage(currentPage + 1);
+                        else if (dx > 0 && currentPage > PAGE_SETTINGS) showPage(currentPage - 1);
+                    }
+                    performClick();
+                    return true;
+                case MotionEvent.ACTION_CANCEL:
+                    return true;
+                default:
+                    return super.onTouchEvent(event);
+            }
+        }
+
+        @Override
+        public boolean performClick() {
+            super.performClick();
+            return true;
         }
     }
 
@@ -1206,7 +1202,7 @@ public class MainActivity extends Activity {
         catch (Exception ignored) { }
     }
 
-    private String safe(String value) { return value == null || value.trim().isEmpty() ? "neznámá chyba" : value; }
+    private String safe(String value) { return value == null || value.trim().isEmpty() ? getString(R.string.unknown_error) : value; }
 
     @Override
     protected void onDestroy() {

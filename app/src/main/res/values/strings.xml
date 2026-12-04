@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tab_settings">Settings</string>
+    <string name="tab_download">Download</string>
+    <string name="tab_history">History</string>
+    <string-array name="qualities">
+        <item>Highest available</item>
+        <item>1080p</item>
+        <item>720p</item>
+        <item>480p</item>
+    </string-array>
+    <string name="download_heading">Download</string>
+    <string name="download_subtitle">Paste a link or share a YouTube video with YTDown.</string>
+    <string name="video_url_label">YouTube video URL</string>
+    <string name="video_url_hint">https://www.youtube.com/watch?v=</string>
+    <string name="quality_summary">Default quality: %1$s</string>
+    <string name="download_to_gallery">Download to gallery</string>
+    <string name="cancel_download">Cancel download</string>
+    <string name="status_ready">Ready</string>
+    <string name="download_note">Only download videos you are allowed to save. The app does not bypass DRM or access restrictions.</string>
+    <string name="settings_heading">Settings</string>
+    <string name="settings_subtitle">Change the default quality and manage components.</string>
+    <string name="default_video_quality">Default video quality</string>
+    <string name="components_title">yt-dlp and FFmpeg</string>
+    <string name="components_note">yt-dlp can be updated directly. FFmpeg is bundled with the YTDown library and requires a new app version to update.</string>
+    <string name="check_components">Check components</string>
+    <string name="about_app">About the app</string>
+    <string name="about_versions">App version: %1$s\nyt-dlp: %2$s\nFFmpeg package: %3$s\nAuthor: MidDle (2026)</string>
+    <string name="version_unknown">Unknown</string>
+    <string name="clear">Clear</string>
+    <string name="history_empty">There are no downloads yet.</string>
+    <string name="component_update_title">yt-dlp and FFmpeg updates</string>
+    <string name="checking_ytdlp_version">Checking yt-dlp version…</string>
+    <string name="ffmpeg_package_version">FFmpeg package: youtubedl-android %1$s.</string>
+    <string name="check_stable_release">Check for stable release</string>
+    <string name="update_ytdlp_now">Update yt-dlp now</string>
+    <string name="done">Done</string>
+    <string name="checking_stable_release">Checking the latest stable release…</string>
+    <string name="release_check_failed">Release check failed: %1$s</string>
+    <string name="new_ytdlp_available">yt-dlp %1$s is available. Updating also updates the bundled FFmpeg package and requires a new YTDown app version.</string>
+    <string name="ytdlp_current">yt-dlp %1$s is up to date (latest release: %2$s).</string>
+    <string name="installed_version_unknown">Installed version could not be verified.</string>
+    <string name="installed_version">Installed: %1$s.</string>
+    <string name="ytdlp_update_blocked">Finish or cancel the current download before updating.</string>
+    <string name="updating_stable_ytdlp">Updating stable yt-dlp…</string>
+    <string name="ytdlp_update_succeeded">yt-dlp %1$s — %2$s.</string>
+    <string name="ytdlp_update_failed">yt-dlp update failed: %1$s</string>
+    <string name="startup_update_message">A new component version is available (yt-dlp %1$s).\nCurrent version: %2$s.</string>
+    <string name="startup_update_message_unknown">A new component version is available (yt-dlp %1$s).</string>
+    <string name="cancel">Cancel</string>
+    <string name="update">Update</string>
+    <string name="component_update_title_short">Component update</string>
+    <string name="downloading_ytdlp_version">Downloading yt-dlp %1$s…</string>
+    <string name="component_update_failed">Update failed</string>
+    <string name="close">Close</string>
+    <string name="download_already_running">A download is already in progress.</string>
+    <string name="invalid_youtube_url">Enter a valid YouTube link</string>
+    <string name="ytdlp_start_failed">Could not start yt-dlp: %1$s</string>
+    <string name="history_downloading">Downloading</string>
+    <string name="loading_video_info">Loading video information…</string>
+    <string name="downloading_video">Downloading: %1$s</string>
+    <string name="temporary_folder_error">Could not create the temporary folder</string>
+    <string name="output_file_error">yt-dlp did not create an output file</string>
+    <string name="progress_percent">Downloading %1$d%%</string>
+    <string name="history_completed">Completed — tap to open video</string>
+    <string name="video_saved_to_gallery">Video saved to the gallery.</string>
+    <string name="video_downloaded_to_gallery">Video downloaded to the gallery</string>
+    <string name="history_failed">Failed — %1$s</string>
+    <string name="download_failed">Download failed: %1$s</string>
+    <string name="android_gallery_create_error">Android could not create a gallery file</string>
+    <string name="gallery_file_open_error">Could not open the gallery file</string>
+    <string name="shared_youtube_link_missing">No YouTube link was found in the shared content.</string>
+    <string name="download_cancelled">Cancelled</string>
+    <string name="download_cancelled_status">Download cancelled</string>
+    <string name="video_unavailable">The video is no longer in the gallery or no video player is available.</string>
+    <string name="clear_history_title">Clear history?</string>
+    <string name="clear_history_message">Files in the gallery will remain unchanged.</string>
+    <string name="busy_download_button">Downloading…</string>
+    <string name="unknown_error">unknown error</string>
+</resources>

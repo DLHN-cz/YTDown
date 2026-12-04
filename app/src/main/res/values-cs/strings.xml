@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tab_settings">Nastavení</string>
+    <string name="tab_download">Stahování</string>
+    <string name="tab_history">Historie</string>
+    <string-array name="qualities">
+        <item>Nejvyšší dostupná</item>
+        <item>1080p</item>
+        <item>720p</item>
+        <item>480p</item>
+    </string-array>
+    <string name="download_heading">Stahování</string>
+    <string name="download_subtitle">Vlož odkaz nebo sdílej video z YouTube do YTDown.</string>
+    <string name="video_url_label">Odkaz na YouTube video</string>
+    <string name="video_url_hint">https://www.youtube.com/watch?v=</string>
+    <string name="quality_summary">Výchozí kvalita: %1$s</string>
+    <string name="download_to_gallery">Stáhnout do galerie</string>
+    <string name="cancel_download">Zrušit stahování</string>
+    <string name="status_ready">Připraveno</string>
+    <string name="download_note">Stahuj jen videa, která smíš uložit. Aplikace nepřekonává DRM ani přístupová omezení.</string>
+    <string name="settings_heading">Nastavení</string>
+    <string name="settings_subtitle">Uprav výchozí kvalitu a správu komponent.</string>
+    <string name="default_video_quality">Výchozí kvalita videa</string>
+    <string name="components_title">yt-dlp a FFmpeg</string>
+    <string name="components_note">yt-dlp lze aktualizovat přímo. FFmpeg je součástí knihovny YTDown a jeho aktualizace vyžaduje novou verzi aplikace.</string>
+    <string name="check_components">Zkontrolovat komponenty</string>
+    <string name="about_app">O aplikaci</string>
+    <string name="about_versions">Verze aplikace: %1$s\nyt-dlp: %2$s\nBalíček FFmpeg: %3$s\nAutor: MidDle (2026)</string>
+    <string name="version_unknown">Neznámá</string>
+    <string name="clear">Vymazat</string>
+    <string name="history_empty">Zatím tu nejsou žádná stahování.</string>
+    <string name="component_update_title">Aktualizace yt-dlp a FFmpeg</string>
+    <string name="checking_ytdlp_version">Zjišťuji verzi yt-dlp…</string>
+    <string name="ffmpeg_package_version">Balíček FFmpeg: youtubedl-android %1$s.</string>
+    <string name="check_stable_release">Zkontrolovat stabilní vydání</string>
+    <string name="update_ytdlp_now">Aktualizovat yt-dlp nyní</string>
+    <string name="done">Hotovo</string>
+    <string name="checking_stable_release">Kontroluji nejnovější stabilní vydání…</string>
+    <string name="release_check_failed">Kontrola vydání se nezdařila: %1$s</string>
+    <string name="new_ytdlp_available">Je dostupné yt-dlp %1$s. Aktualizuje se také balíček FFmpeg, což vyžaduje novou verzi aplikace YTDown.</string>
+    <string name="ytdlp_current">yt-dlp %1$s je aktuální (nejnovější vydání: %2$s).</string>
+    <string name="installed_version_unknown">Nainstalovanou verzi se nepodařilo ověřit.</string>
+    <string name="installed_version">Nainstalováno: %1$s.</string>
+    <string name="ytdlp_update_blocked">Nejdřív dokonči nebo zruš probíhající stahování.</string>
+    <string name="updating_stable_ytdlp">Aktualizuji stabilní yt-dlp…</string>
+    <string name="ytdlp_update_succeeded">yt-dlp %1$s — %2$s.</string>
+    <string name="ytdlp_update_failed">Aktualizace yt-dlp selhala: %1$s</string>
+    <string name="startup_update_message">Existuje nová verze komponent (yt-dlp %1$s).\nAktuální verze: %2$s.</string>
+    <string name="startup_update_message_unknown">Existuje nová verze komponent (yt-dlp %1$s).</string>
+    <string name="cancel">Zrušit</string>
+    <string name="update">Aktualizovat</string>
+    <string name="component_update_title_short">Aktualizace komponent</string>
+    <string name="downloading_ytdlp_version">Stahuji yt-dlp %1$s…</string>
+    <string name="component_update_failed">Aktualizace se nezdařila</string>
+    <string name="close">Zavřít</string>
+    <string name="download_already_running">Jedno stahování už probíhá.</string>
+    <string name="invalid_youtube_url">Zadej platný odkaz YouTube</string>
+    <string name="ytdlp_start_failed">yt-dlp se nepodařilo spustit: %1$s</string>
+    <string name="history_downloading">Stahování</string>
+    <string name="loading_video_info">Načítám informace o videu…</string>
+    <string name="downloading_video">Stahuji: %1$s</string>
+    <string name="temporary_folder_error">Nelze vytvořit dočasnou složku</string>
+    <string name="output_file_error">yt-dlp nedokončil výstupní soubor</string>
+    <string name="progress_percent">Stahuji %1$d %%</string>
+    <string name="history_completed">Dokončeno — klepnutím otevřeš video</string>
+    <string name="video_saved_to_gallery">Video je uložené v galerii.</string>
+    <string name="video_downloaded_to_gallery">Video staženo do galerie</string>
+    <string name="history_failed">Neúspěšné — %1$s</string>
+    <string name="download_failed">Stahování selhalo: %1$s</string>
+    <string name="android_gallery_create_error">Android nevytvořil soubor v galerii</string>
+    <string name="gallery_file_open_error">Nelze otevřít soubor v galerii</string>
+    <string name="shared_youtube_link_missing">Ve sdíleném obsahu nebyl nalezen odkaz YouTube.</string>
+    <string name="download_cancelled">Zrušeno</string>
+    <string name="download_cancelled_status">Stahování zrušeno</string>
+    <string name="video_unavailable">Video už v galerii není nebo není dostupná aplikace pro přehrávání.</string>
+    <string name="clear_history_title">Vymazat historii?</string>
+    <string name="clear_history_message">Soubory v galerii zůstanou zachovány.</string>
+    <string name="busy_download_button">Stahuji…</string>
+    <string name="unknown_error">neznámá chyba</string>
+</resources>
