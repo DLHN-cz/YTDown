@@ -1,0 +1,18 @@
+# Gradle and Android Studio
+.gradle/
+**/.gradle/
+**/build/
+build/
+.idea/
+*.iml
+local.properties
+
+# Generated deliverables and temporary files
+outputs/
+gradle-tmp/
+write-check/
+yt-dlp/
+
+# OS files
+.DS_Store
+Thumbs.db
