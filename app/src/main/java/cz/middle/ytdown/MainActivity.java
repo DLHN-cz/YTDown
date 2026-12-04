@@ -117,16 +117,21 @@ public class MainActivity extends Activity {
         root.setClipChildren(false);
 
         LinearLayout header = new LinearLayout(this);
+        header.setVisibility(View.VISIBLE);
         header.setGravity(Gravity.CENTER_VERTICAL);
         header.setPadding(dp(16), dp(4), dp(16), dp(4));
         header.setBackgroundColor(Color.WHITE);
-        root.addView(header, params(-1, dp(70)));
+        header.setElevation(dp(1));
+        root.addView(header, params(-1, dp(72)));
         ImageView brand = new ImageView(this);
-        brand.setImageResource(R.drawable.logo_ytdown);
+        brand.setVisibility(View.VISIBLE);
+        brand.setImageDrawable(getDrawable(R.drawable.logo_ytdown));
         brand.setContentDescription("YTDown");
         brand.setScaleType(ImageView.ScaleType.FIT_CENTER);
-        brand.setAdjustViewBounds(true);
-        header.addView(brand, params(dp(230), -1));
+        brand.setAdjustViewBounds(false);
+        brand.setMinimumWidth(dp(250));
+        brand.setMinimumHeight(dp(60));
+        header.addView(brand, params(dp(250), dp(60)));
 
         pageHost = new FrameLayout(this);
         pageHost.setClipChildren(false);
