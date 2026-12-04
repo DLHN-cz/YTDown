@@ -31,6 +31,8 @@ jobs:
         uses: android-actions/setup-android@v3
         with:
           packages: 'platforms;android-36'
+      - name: Validate bundled graphics
+        run: python3 scripts/validate_png.py
       - name: Build debug APK
         run: |
           sed -i 's/compileSdk 37/compileSdk 36/' app/build.gradle
@@ -39,11 +41,11 @@ jobs:
       - name: Publish APK release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.0.3-build-${{ github.run_number }}
-          name: YTDown 1.0.3 (build ${{ github.run_number }})
+          tag_name: v1.0.4-build-${{ github.run_number }}
+          name: YTDown 1.0.4 (build ${{ github.run_number }})
           body: |
             APK sestavené z posledního zdrojového kódu větve main.
-            Verze aplikace: 1.0.3
+            Verze aplikace: 1.0.4
           files: app/build/outputs/apk/debug/app-debug.apk
           fail_on_unmatched_files: true
           make_latest: true
