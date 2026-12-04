@@ -30,9 +30,10 @@ jobs:
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
         with:
-          packages: 'platforms;android-37'
+          packages: 'platforms;android-36'
       - name: Build debug APK
         run: |
+          sed -i 's/compileSdk 37/compileSdk 36/' app/build.gradle
           chmod +x ./gradlew
           ./gradlew --no-daemon assembleDebug
       - name: Publish APK release
