@@ -729,12 +729,13 @@ public class MainActivity extends Activity {
                 request.addOption("--newline");
                 request.addOption("-o", new File(dir, "%(title).180B [%(id)s].%(ext)s").getAbsolutePath());
                 String height = quality == 1 ? "1080" : quality == 2 ? "720" : quality == 3 ? "480" : null;
-                if (height == null) {
-                    request.addOption("-f", "bv*+ba/b");
-                } else {
-                    request.addOption("-f", "bv*[height<=" + height + "]+ba/b[height<=" + height + "]");
-                }
+                String heightLimit = height == null ? "" : "[height<=" + height + "]";
+                String compatibleVideo = "bv[ext=mp4][vcodec^=avc1]" + heightLimit;
+                String compatibleAudio = "ba[ext=m4a][acodec^=mp4a]";
+                String compatibleCombined = "b[ext=mp4][vcodec^=avc1][acodec^=mp4a]" + heightLimit;
+                request.addOption("-f", compatibleVideo + "+" + compatibleAudio + "/" + compatibleCombined);
                 request.addOption("--merge-output-format", "mp4");
+                request.addOption("--postprocessor-args", "Merger+ffmpeg_o:-movflags +faststart");
 
                 Function3<Float, Long, String, Unit> callback = (progress, eta, line) -> {
                     main.post(() -> {
