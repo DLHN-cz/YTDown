@@ -9,7 +9,6 @@ import android.content.res.ColorStateList;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Paint;
-import android.graphics.Path;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
@@ -28,6 +27,7 @@ import android.widget.FrameLayout;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.LinearLayout;
+import android.widget.ImageView;
 import android.widget.ProgressBar;
 import android.widget.RadioButton;
 import android.widget.RadioGroup;
@@ -124,9 +124,11 @@ public class MainActivity extends Activity {
         header.setBackgroundColor(Color.WHITE);
         header.setElevation(dp(1));
         root.addView(header, params(-1, dp(72)));
-        BrandLogoView brand = new BrandLogoView(this);
+        ImageView brand = new ImageView(this);
+        brand.setImageResource(R.drawable.ytdown_header_logo);
+        brand.setScaleType(ImageView.ScaleType.FIT_CENTER);
         brand.setContentDescription("YTDown");
-        header.addView(brand, params(dp(250), dp(60)));
+        header.addView(brand, params(-1, dp(60)));
 
         pageHost = new SwipePageHost(this);
         pageHost.setClipChildren(false);
@@ -1050,99 +1052,6 @@ public class MainActivity extends Activity {
     private LinearLayout.LayoutParams params(int width, int height) { return new LinearLayout.LayoutParams(width, height); }
     private int dp(int value) { return (int) (value * getResources().getDisplayMetrics().density + 0.5f); }
     private android.content.SharedPreferences getPrefs() { return getSharedPreferences(PREFS, Context.MODE_PRIVATE); }
-
-    private static class BrandLogoView extends View {
-        private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
-        private final String[][] letters = {
-                {"10001", "01010", "00100", "00100", "00100", "00100", "00100"},
-                {"11111", "00100", "00100", "00100", "00100", "00100", "00100"},
-                {"11110", "10001", "10001", "10001", "10001", "10001", "11110"},
-                {"00000", "01110", "10001", "10001", "10001", "10001", "01110"},
-                {"00000", "10001", "10001", "10001", "10101", "10101", "01010"},
-                {"00000", "11000", "10100", "10010", "10001", "10001", "10001"}
-        };
-        private final String[] arrow = {"00100", "00100", "00100", "11111", "01110"};
-
-        BrandLogoView(Context context) {
-            super(context);
-            paint.setStyle(Paint.Style.FILL);
-            paint.setFilterBitmap(false);
-        }
-
-        @Override
-        protected void onDraw(Canvas canvas) {
-            super.onDraw(canvas);
-            float d = getResources().getDisplayMetrics().density;
-            float tile = 3.2f * d;
-            float bevel = 0.62f * d;
-            float gap = 0.62f * d;
-            float pitch = tile + bevel + gap;
-            float letterWidth = 5f * pitch - gap;
-            float letterGap = 3.4f * d;
-            float arrowTile = 3.7f * d;
-            float arrowBevel = 0.68f * d;
-            float arrowGap = 0.55f * d;
-            float arrowPitch = arrowTile + arrowBevel + arrowGap;
-            float arrowWidth = 5f * arrowPitch - arrowGap;
-            float textWidth = letters.length * letterWidth + (letters.length - 1) * letterGap;
-            float totalWidth = textWidth + 4f * d + arrowWidth;
-            float left = Math.max(0f, (getWidth() - totalWidth) / 2f);
-            float top = (getHeight() - (7f * pitch - gap)) / 2f + bevel;
-            int front = Color.rgb(163, 25, 49);
-            int topFace = Color.rgb(220, 73, 91);
-            int sideFace = Color.rgb(105, 13, 31);
-            int greenFront = Color.rgb(117, 184, 61);
-            int greenTop = Color.rgb(165, 218, 105);
-            int greenSide = Color.rgb(65, 112, 35);
-
-            for (int letter = 0; letter < letters.length; letter++) {
-                float letterX = left + letter * (letterWidth + letterGap);
-                for (int row = 0; row < letters[letter].length; row++) {
-                    for (int column = 0; column < letters[letter][row].length(); column++) {
-                        if (letters[letter][row].charAt(column) == '1') {
-                            drawCube(canvas, letterX + column * pitch, top + row * pitch,
-                                    tile, bevel, front, topFace, sideFace);
-                        }
-                    }
-                }
-            }
-
-            float arrowX = left + textWidth + 4f * d;
-            float arrowY = top + 3f * pitch;
-            for (int row = 0; row < arrow.length; row++) {
-                for (int column = 0; column < arrow[row].length(); column++) {
-                    if (arrow[row].charAt(column) == '1') {
-                        drawCube(canvas, arrowX + column * arrowPitch, arrowY + row * arrowPitch,
-                                arrowTile, arrowBevel, greenFront, greenTop, greenSide);
-                    }
-                }
-            }
-        }
-
-        private void drawCube(Canvas canvas, float x, float y, float size, float depth,
-                              int front, int top, int side) {
-            Path face = new Path();
-            paint.setColor(side);
-            face.moveTo(x + size, y);
-            face.lineTo(x + size + depth, y - depth);
-            face.lineTo(x + size + depth, y + size - depth);
-            face.lineTo(x + size, y + size);
-            face.close();
-            canvas.drawPath(face, paint);
-
-            face.reset();
-            paint.setColor(top);
-            face.moveTo(x, y);
-            face.lineTo(x + depth, y - depth);
-            face.lineTo(x + size + depth, y - depth);
-            face.lineTo(x + size, y);
-            face.close();
-            canvas.drawPath(face, paint);
-
-            paint.setColor(front);
-            canvas.drawRect(x, y, x + size, y + size, paint);
-        }
-    }
 
     private static class GridBackgroundView extends View {
         private final Paint paint = new Paint();
