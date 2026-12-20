@@ -77,4 +77,19 @@
     <string name="clear_history_message">Files in the gallery will remain unchanged.</string>
     <string name="busy_download_button">Downloading…</string>
     <string name="unknown_error">unknown error</string>
+    <string name="app_update_title">YTDown update</string>
+    <string name="app_update_check">Check for app updates</string>
+    <string name="app_update_checking">Checking for a new YTDown release…</string>
+    <string name="app_update_available">YTDown %1$s is available. Installed: %2$s. Download the APK and confirm installation in Android.</string>
+    <string name="app_update_download">Download and install</string>
+    <string name="app_update_current">YTDown is up to date.</string>
+    <string name="app_update_downloading">Downloading YTDown…</string>
+    <string name="app_update_progress">Downloading YTDown: %1$d%%</string>
+    <string name="app_update_failed">App update failed: %1$s</string>
+    <string name="app_update_hash_error">The downloaded APK is damaged. Please try again.</string>
+    <string name="app_update_apk_error">The APK is not a newer version of YTDown.</string>
+    <string name="app_update_signature_error">The APK signature does not match the installed app. Installation was stopped.</string>
+    <string name="app_update_permission">Allow YTDown to install apps on the next Android settings screen. Installation will continue when you return.</string>
+    <string name="app_update_allow">Open settings</string>
+    <string name="app_update_permission_denied">Installation permission was not granted.</string>
 </resources>

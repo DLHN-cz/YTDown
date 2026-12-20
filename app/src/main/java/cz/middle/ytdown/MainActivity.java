@@ -93,6 +93,7 @@ public class MainActivity extends Activity {
     private String processId;
     private String activeRecordId;
     private boolean downloading;
+    private AppUpdater appUpdater;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -101,7 +102,8 @@ public class MainActivity extends Activity {
         updateQualitySummary();
         renderHistory();
         handleIncomingIntent(getIntent());
-        checkForStartupUpdates();
+        appUpdater = new AppUpdater(this, () -> downloading);
+        appUpdater.check(false, this::checkForStartupUpdates);
     }
 
     @Override
@@ -272,6 +274,11 @@ public class MainActivity extends Activity {
         manageParams.topMargin = dp(14);
         componentCard.addView(manageComponents, manageParams);
         manageComponents.setOnClickListener(v -> showComponentUpdates());
+        Button updateApp = button(getString(R.string.app_update_check), true);
+        LinearLayout.LayoutParams updateAppParams = params(-1, dp(48));
+        updateAppParams.topMargin = dp(8);
+        componentCard.addView(updateApp, updateAppParams);
+        updateApp.setOnClickListener(v -> appUpdater.check(true, null));
 
         LinearLayout aboutCard = addCard(page);
         label(aboutCard, getString(R.string.about_app));
@@ -1202,8 +1209,15 @@ public class MainActivity extends Activity {
     private String safe(String value) { return value == null || value.trim().isEmpty() ? getString(R.string.unknown_error) : value; }
 
     @Override
+    protected void onResume() {
+        super.onResume();
+        if (appUpdater != null) appUpdater.resumeInstall();
+    }
+
+    @Override
     protected void onDestroy() {
         super.onDestroy();
         executor.shutdownNow();
+        if (appUpdater != null) appUpdater.destroy();
     }
 }
