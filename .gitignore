@@ -16,3 +16,9 @@ yt-dlp/
 # OS files
 .DS_Store
 Thumbs.db
+
+# Private APK signing material
+*.jks
+*.keystore
+*.p12
+*.pfx

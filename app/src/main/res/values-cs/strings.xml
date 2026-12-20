@@ -77,4 +77,19 @@
     <string name="clear_history_message">Soubory v galerii zůstanou zachovány.</string>
     <string name="busy_download_button">Stahuji…</string>
     <string name="unknown_error">neznámá chyba</string>
+    <string name="app_update_title">Aktualizace YTDown</string>
+    <string name="app_update_check">Zkontrolovat aktualizaci aplikace</string>
+    <string name="app_update_checking">Kontroluji novou verzi YTDown…</string>
+    <string name="app_update_available">Je dostupný YTDown %1$s. Nainstalováno: %2$s. Stáhněte APK a potvrďte instalaci v Androidu.</string>
+    <string name="app_update_download">Stáhnout a nainstalovat</string>
+    <string name="app_update_current">YTDown je aktuální.</string>
+    <string name="app_update_downloading">Stahuji YTDown…</string>
+    <string name="app_update_progress">Stahuji YTDown: %1$d%%</string>
+    <string name="app_update_failed">Aktualizace aplikace se nezdařila: %1$s</string>
+    <string name="app_update_hash_error">Stažené APK je poškozené. Zkuste to znovu.</string>
+    <string name="app_update_apk_error">APK není novější verzí YTDown.</string>
+    <string name="app_update_signature_error">Podpis APK neodpovídá nainstalované aplikaci. Instalace byla zastavena.</string>
+    <string name="app_update_permission">Na následující obrazovce nastavení Androidu povolte YTDown instalovat aplikace. Po návratu bude instalace pokračovat.</string>
+    <string name="app_update_allow">Otevřít nastavení</string>
+    <string name="app_update_permission_denied">Oprávnění k instalaci nebylo uděleno.</string>
 </resources>
